@@ -1,0 +1,880 @@
+﻿<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>میکانیک | Driving Test</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --black: #0b0b0b;
+            --dark: #141414;
+            --card: #1c1c1c;
+            --gold: #d4af37;
+            --light-gold: #f2d675;
+            --white: #f5f5f5;
+            --gray: #bdb7a5;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #080808, #171717, #0b0b0b);
+            color: var(--white);
+            padding: 18px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        /* سەردێڕ */
+        .topbar {
+            background: linear-gradient(135deg, #111111, #292114);
+            color: var(--light-gold);
+            padding: 17px 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+        }
+
+        .title {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        /* تایمەر */
+        .timer {
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+            min-width: 60px;
+            padding: 9px 13px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(212, 175, 55, 0.2);
+        }
+
+            .timer.warning {
+                background: #c62828;
+                color: white;
+            }
+
+        /* ژمارەی پرسیار */
+        .progress {
+            background: #211d13;
+            color: var(--light-gold);
+            padding: 12px;
+            border-radius: 11px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border: 1px solid var(--gold);
+        }
+
+        /* بۆکسی پرسیار */
+        .quiz-card {
+            background: linear-gradient(145deg, #202020, #121212);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .question {
+            background: #292316;
+            border-right: 5px solid var(--gold);
+            padding: 15px;
+            border-radius: 11px;
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.8;
+            margin-bottom: 17px;
+            color: var(--light-gold);
+        }
+
+        /* بۆکسی وێنە */
+        .image-box {
+            background: #ffffff;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .question-image {
+            display: block;
+            width: 100%;
+            max-width: 430px;
+            height: 270px;
+            object-fit: contain;
+            margin: auto;
+            border-radius: 8px;
+        }
+
+        /* وەڵامەکان */
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .answer {
+            width: 100%;
+            padding: 17px 16px;
+            border: 1px solid #5b4a23;
+            border-radius: 11px;
+            background: #242424;
+            color: var(--white);
+            font-size: 19px;
+            text-align: right;
+            cursor: pointer;
+            transition: 0.2s;
+            line-height: 1.8;
+        }
+
+            .answer:hover:not(:disabled) {
+                background: #332b19;
+                border-color: var(--gold);
+                color: var(--light-gold);
+            }
+
+            .answer:disabled {
+                cursor: default;
+            }
+
+            /* وەڵامی ڕاست */
+            .answer.correct {
+                background: #17452b;
+                border: 2px solid #36a35c;
+                color: #b9f3ca;
+                font-weight: bold;
+            }
+
+            /* وەڵامی هەڵە */
+            .answer.wrong {
+                background: #4a1d1d;
+                border: 2px solid #d94343;
+                color: #ffc0c0;
+                font-weight: bold;
+            }
+
+        /* دوگمەی دواتر */
+        .next-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+            transition: 0.2s;
+        }
+
+            .next-btn:hover:not(:disabled) {
+                background: linear-gradient(135deg, #ffe99a, #d4af37);
+            }
+
+            .next-btn:disabled {
+                background: #555;
+                color: #aaa;
+                cursor: not-allowed;
+                box-shadow: none;
+            }
+
+        /* ئەنجام */
+        .result {
+            display: none;
+            text-align: center;
+        }
+
+        .result-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .result h2 {
+            color: var(--light-gold);
+            margin-bottom: 15px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--gold);
+            margin: 15px 0;
+        }
+
+        .result-info {
+            line-height: 2;
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--white);
+        }
+
+            .result-info strong {
+                color: var(--light-gold);
+            }
+
+        .restart-btn,
+        .home-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+        }
+
+            .restart-btn:hover {
+                background: #ffe99a;
+            }
+
+        .home-btn {
+            background: #292929;
+            color: var(--light-gold);
+            border: 1px solid var(--gold);
+        }
+
+            .home-btn:hover {
+                background: #3a301b;
+            }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .topbar {
+                padding: 14px;
+            }
+
+            .title {
+                font-size: 17px;
+            }
+
+            .timer {
+                font-size: 18px;
+                min-width: 52px;
+            }
+
+            .quiz-card {
+                padding: 13px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .question-image {
+                height: 230px;
+            }
+
+            .answer {
+                font-size: 17px;
+                padding: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div id="quizArea">
+
+            <div class="topbar">
+                <div class="title">🔧 میکانیک</div>
+                <div id="timer" class="timer">60</div>
+            </div>
+
+            <div id="progress" class="progress">
+                پرسیارا 1 ژ 24
+            </div>
+
+            <div class="quiz-card">
+
+                <div id="question" class="question"></div>
+
+                <div id="questionImageContainer"
+                     class="question-image-container"
+                     style="display:none;">
+
+                    <img id="questionImage"
+                         class="question-image"
+                         src=""
+                         alt="وێنەیا پرسیارێ">
+
+                </div>
+
+                <div id="answers" class="answers"></div>
+
+                <button id="nextBtn" class="next-btn" disabled>
+                    پرسیارا پاشین ←
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="resultArea" class="quiz-card result">
+
+            <img src="Logo.png"
+                 class="result-logo"
+                 alt="Logo">
+
+            <h2>🎉 تاقیکرنەک تەمام بوو</h2>
+
+            <div class="score" id="finalScore">0 / 24</div>
+
+            <div class="result-info" id="resultInfo"></div>
+
+            <button class="restart-btn" onclick="restartQuiz()">
+                🔄 دۆبارە دەست پێبکە
+            </button>
+
+            <button class="home-btn" onclick="goHome()">
+                🏠 ڤەگەڕە بۆ دەسپێکێ
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+
+            {
+                Question: "وێنەیا کامی ژ ڤان تایان د بارەکێ ئاسایی دایە؟",
+                Image: "119.jpg",
+                AnswerA: "تایەیا ژمارە 1.",
+                AnswerB: "تایەیا ژمارە 2.",
+                AnswerC: "تایەیا ژمارە 3.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "120.jpg",
+                AnswerA: "چرایا تەمێ یا پێش (پرۆژکتەر).",
+                AnswerB: "چرایا تەمێ یا پشت.",
+                AnswerC: "چرایا فول - بلند (عالی) Full Light.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "121.jpg",
+                AnswerA: "بلندبوونا پلەیا گەرمییا مۆتۆرێ.",
+                AnswerB: "پشتێنا سەلامەتیێ ببەستە.",
+                AnswerC: "کێشە د ڕۆنا مۆتۆرێ دا هەیە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "122.jpg",
+                AnswerA: "کێشە د سیستەمێ ABS دا هەیە.",
+                AnswerB: "کەمبوونا لاینیێن وەستاندنێ.",
+                AnswerC: "برێکا پارککردنێ چالاکە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "123.jpg",
+                AnswerA: "چراغێن ئۆتۆمبێلێ کار ناکەن.",
+                AnswerB: "دەرگەڤە نەهاتینە گرتن.",
+                AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "124.jpg",
+                AnswerA: "کێشە د سیستەمێ ئەیرباگێ دا هەیە / کار ناکەت.",
+                AnswerB: "کێشە د سوکانێ دا هەیە.",
+                AnswerC: "پشتێنا سەلامەتیێ ببەستە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "126.jpg",
+                AnswerA: "سیستەمێ دژە خلیسانێ.",
+                AnswerB: "فلتەرێ هەوایێ.",
+                AnswerC: "لێخۆڕینا ژینگەپارێز.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "128.jpg",
+                AnswerA: "چرایا نزم (ناصی).",
+                AnswerB: "چرایا تەمێ یا پشت.",
+                AnswerC: "چرایا فول - بلند (عالی) Full Light.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "129.jpg",
+                AnswerA: "چرایا سەکن.",
+                AnswerB: "چرایا تەمێ یا پشت.",
+                AnswerC: "چرایا فول - بلند (عالی) Full Light.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "130.jpg",
+                AnswerA: "چرایا سەکن.",
+                AnswerB: "چرایا تەمێ یا پشت.",
+                AnswerC: "چرایا فول - بلند (عالی) Full Light.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "131.jpg",
+                AnswerA: "چرایا تەمێ یا پێش (پرۆژکتەر).",
+                AnswerB: "چرایا تەمێ یا پشت.",
+                AnswerC: "چرایا فول - بلند (عالی) Full Light.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "132.jpg",
+                AnswerA: "کێشە د سیستەمێ ABS دا هەیە.",
+                AnswerB: "برێکا پارککردنێ چالاکە.",
+                AnswerC: "کەمبوونا لاینیێن وەستاندنێ.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "133.jpg",
+                AnswerA: "فشارا هەوایێ یا تایێ کێم بوویە.",
+                AnswerB: "کێشە د گێڕێ دا هەیە (ئۆتۆمبێلێ گێڕ ئۆتۆماتیک).",
+                AnswerC: "کێشە د سیستەمێ ABS دا هەیە.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "134.jpg",
+                AnswerA: "کێشە د چراغێن دەرڤە دا هەیە.",
+                AnswerB: "کێشە د سیستەمێ ئەیرباگێ دا هەیە / کار ناکەت.",
+                AnswerC: "برێکا پارککردنێ چالاکە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "135.jpg",
+                AnswerA: "فلتەرێ هەوایێ پیسە.",
+                AnswerB: "ئاڤا پاککرنا جامێ کێمە.",
+                AnswerC: "پلەیا گەرمییا مۆتۆرێ بلند بوویە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "136.jpg",
+                AnswerA: "سووتەمەنی کێمە.",
+                AnswerB: "ئاڤا ڕادیاتۆرێ کێم بوویە.",
+                AnswerC: "کێشە د ڕۆنا مۆتۆرێ دا هەیە.",
+                Correct: "A"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "137.jpg",
+                AnswerA: "کێشە د دینامۆیێ دا هەیە.",
+                AnswerB: "کێشە د گێڕێ دا هەیە.",
+                AnswerC: "کێشە د مۆتۆرێ یان سیستەمێ سووتەمەنیێ دا هەیە.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "138.jpg",
+                AnswerA: "کێشە د سیستەمێ دژە خلیسانێ دا هەیە.",
+                AnswerB: "فشارا هەوایێ یا تایێ کێمە.",
+                AnswerC: "کێشە د چراغێن دەرڤە دا هەیە.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "139.jpg",
+                AnswerA: "کەمبوونا لاینیێن وەستاندنێ.",
+                AnswerB: "بلندبوونا پلەیا گەرمییا مۆتۆرێ.",
+                AnswerC: "کەمبوونا ئاڤا پاککرنا جامێ.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "140.jpg",
+                AnswerA: "کێشە د سیستەمێ ئەیرباگێ دا هەیە / کار ناکەت.",
+                AnswerB: "کێشە د سوکانێ دا هەیە.",
+                AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "141.jpg",
+                AnswerA: "پشتێنا سەلامەتیێ ببەستە.",
+                AnswerB: "کێشە د سیستەمێ ئەیرباگێ دا هەیە / کار ناکەت.",
+                AnswerC: "پشتێنا سەلامەتیێ کار ناکەت.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "142.jpg",
+                AnswerA: "کێشە د سوکانێ دا هەیە.",
+                AnswerB: "فشارا هەوایێ یا تایێ کێمە.",
+                AnswerC: "برێکا پارککردنێ چالاکە.",
+                Correct: "C"
+            },
+
+            {
+                Question: "ئەڤ نیشانە د داشبۆردێ دا چ واتەیێ دگەهینیت؟",
+                Image: "143.jpg",
+                AnswerA: "ئاڤا ڕادیاتۆرێ کێم بوویە.",
+                AnswerB: "کێشە د ڕۆنا مۆتۆرێ دا هەیە.",
+                AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.",
+                Correct: "B"
+            },
+
+            {
+                Question: "ئەڤ نیشانە چ واتەیێ دگەهینیت؟",
+                Image: "127.jpg",
+                AnswerA: "هێزا مۆتۆرێ ئۆتۆمبێلێ.",
+                AnswerB: "نیشانا مۆدێلا ئۆتۆمبێلێ.",
+                AnswerC: "نیشانا پشکنینا سالانە یا توندوتۆڵیا ئۆتۆمبێلێ.",
+                Correct: "C"
+            }
+
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let unanswered = 0;
+        let selectedAnswer = false;
+        let timeLeft = 60;
+        let timerInterval;
+
+        const questionElement = document.getElementById("question");
+        const answersElement = document.getElementById("answers");
+        const nextBtn = document.getElementById("nextBtn");
+        const timerElement = document.getElementById("timer");
+        const progressElement = document.getElementById("progress");
+
+        const questionImageContainer =
+            document.getElementById("questionImageContainer");
+
+        const questionImage =
+            document.getElementById("questionImage");
+
+        const quizArea = document.getElementById("quizArea");
+        const resultArea = document.getElementById("resultArea");
+
+        const finalScore = document.getElementById("finalScore");
+        const resultInfo = document.getElementById("resultInfo");
+
+
+        function showQuestion() {
+
+            clearInterval(timerInterval);
+
+            selectedAnswer = false;
+            nextBtn.disabled = true;
+
+            timeLeft = 60;
+
+            timerElement.textContent = timeLeft;
+            timerElement.classList.remove("warning");
+
+            const q = questions[currentQuestion];
+
+            progressElement.textContent =
+                `پرسیارا ${currentQuestion + 1} ژ ${questions.length}`;
+
+            questionElement.textContent = q.Question;
+
+            if (q.Image) {
+
+                questionImage.src = q.Image;
+                questionImage.alt = q.Question;
+                questionImageContainer.style.display = "block";
+
+                questionImage.onerror = function () {
+                    questionImageContainer.style.display = "none";
+                    console.warn("وێنە نەهاتە دیتن:", q.Image);
+                };
+
+            } else {
+
+                questionImage.src = "";
+                questionImageContainer.style.display = "none";
+
+            }
+
+            answersElement.innerHTML = "";
+
+            const answers = [
+                {
+                    key: "A",
+                    text: q.AnswerA
+                },
+                {
+                    key: "B",
+                    text: q.AnswerB
+                },
+                {
+                    key: "C",
+                    text: q.AnswerC
+                }
+            ];
+
+            answers.forEach(answer => {
+
+                const button = document.createElement("button");
+
+                button.className = "answer";
+                button.textContent = answer.key + " ـ " + answer.text;
+
+                button.onclick = function () {
+                    selectAnswer(answer.key, button);
+                };
+
+                answersElement.appendChild(button);
+
+            });
+
+            nextBtn.textContent =
+                currentQuestion === questions.length - 1
+                    ? "ئەنجام"
+                    : "پرسیارا پاشین ←";
+
+            startTimer();
+        }
+
+
+        function startTimer() {
+
+            timerInterval = setInterval(() => {
+
+                timeLeft--;
+
+                timerElement.textContent = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerElement.classList.add("warning");
+                }
+
+                if (timeLeft <= 0) {
+
+                    clearInterval(timerInterval);
+
+                    if (!selectedAnswer) {
+
+                        unanswered++;
+                        selectedAnswer = true;
+
+                        disableAnswers();
+
+                        setTimeout(() => {
+                            nextQuestion();
+                        }, 400);
+
+                    }
+
+                }
+
+            }, 1000);
+        }
+
+
+        function selectAnswer(answer, button) {
+
+            if (selectedAnswer) {
+                return;
+            }
+
+            selectedAnswer = true;
+
+            clearInterval(timerInterval);
+
+            const correctAnswer =
+                questions[currentQuestion].Correct;
+
+            const allAnswers =
+                document.querySelectorAll(".answer");
+
+            if (answer === correctAnswer) {
+
+                score++;
+                button.classList.add("correct");
+
+            } else {
+
+                button.classList.add("wrong");
+
+                allAnswers.forEach(btn => {
+
+                    const key = btn.textContent.substring(0, 1);
+
+                    if (key === correctAnswer) {
+                        btn.classList.add("correct");
+                    }
+
+                });
+
+            }
+
+            disableAnswers();
+
+            nextBtn.disabled = false;
+        }
+
+
+        function disableAnswers() {
+
+            document.querySelectorAll(".answer").forEach(button => {
+                button.disabled = true;
+            });
+
+        }
+
+
+        nextBtn.addEventListener("click", function () {
+
+            if (!selectedAnswer) {
+                return;
+            }
+
+            nextQuestion();
+
+        });
+
+
+        function nextQuestion() {
+
+            clearInterval(timerInterval);
+
+            if (currentQuestion < questions.length - 1) {
+
+                currentQuestion++;
+                showQuestion();
+
+            } else {
+
+                showResult();
+
+            }
+
+        }
+
+
+        function showResult() {
+
+            clearInterval(timerInterval);
+
+            quizArea.style.display = "none";
+            resultArea.style.display = "block";
+
+            finalScore.textContent =
+                `${score} / ${questions.length}`;
+
+            const answered = questions.length - unanswered;
+
+            resultInfo.innerHTML = `
+                    <div>
+                        ✅ وەڵامێن ڕاست:
+                        <strong>${score}</strong>
+                    </div>
+
+                    <div>
+                        ❌ وەڵامێن خەلەت:
+                        <strong>${answered - score}</strong>
+                    </div>
+
+                    <div>
+                        ⏰ بێ وەڵام:
+                        <strong>${unanswered}</strong>
+                    </div>
+
+                    <div>
+                        📊 کۆیا پرسیاران:
+                        <strong>${questions.length}</strong>
+                    </div>
+                `;
+
+        }
+
+
+        function restartQuiz() {
+
+            currentQuestion = 0;
+            score = 0;
+            unanswered = 0;
+            selectedAnswer = false;
+
+            resultArea.style.display = "none";
+            quizArea.style.display = "block";
+
+            showQuestion();
+
+        }
+
+
+        function goHome() {
+
+            window.location.href = "index.html";
+
+        }
+
+
+        showQuestion();
+
+    </script>
+
+</body>
+</html>

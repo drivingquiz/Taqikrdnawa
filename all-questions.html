@@ -1,0 +1,814 @@
+﻿
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بەشەک ژ پرسیاران | Driving Test</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --black: #0b0b0b;
+            --dark: #141414;
+            --card: #1c1c1c;
+            --gold: #d4af37;
+            --light-gold: #f2d675;
+            --white: #f5f5f5;
+            --gray: #bdb7a5;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #080808, #171717, #0b0b0b);
+            color: var(--white);
+            padding: 18px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        /* سەردێڕ */
+        .topbar {
+            background: linear-gradient(135deg, #111111, #292114);
+            color: var(--light-gold);
+            padding: 17px 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+        }
+
+        .title {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        /* تایمەر */
+        .timer {
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+            min-width: 60px;
+            padding: 9px 13px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(212, 175, 55, 0.2);
+        }
+
+            .timer.warning {
+                background: #c62828;
+                color: white;
+            }
+
+        /* ژمارەی پرسیار */
+        .progress {
+            background: #211d13;
+            color: var(--light-gold);
+            padding: 12px;
+            border-radius: 11px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border: 1px solid var(--gold);
+        }
+
+        /* بۆکسی پرسیار */
+        .quiz-card {
+            background: linear-gradient(145deg, #202020, #121212);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .question {
+            background: #292316;
+            border-right: 5px solid var(--gold);
+            padding: 15px;
+            border-radius: 11px;
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.8;
+            margin-bottom: 17px;
+            color: var(--light-gold);
+        }
+
+        /* بۆکسی وێنە */
+        .image-box {
+            background: #ffffff;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .question-image {
+            display: block;
+            width: 100%;
+            max-width: 430px;
+            height: 270px;
+            object-fit: contain;
+            margin: auto;
+            border-radius: 8px;
+        }
+
+        /* وەڵامەکان */
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .answer {
+            width: 100%;
+            padding: 17px 16px;
+            border: 1px solid #5b4a23;
+            border-radius: 11px;
+            background: #242424;
+            color: var(--white);
+            font-size: 19px;
+            text-align: right;
+            cursor: pointer;
+            transition: 0.2s;
+            line-height: 1.8;
+        }
+
+            .answer:hover:not(:disabled) {
+                background: #332b19;
+                border-color: var(--gold);
+                color: var(--light-gold);
+            }
+
+            .answer:disabled {
+                cursor: default;
+            }
+
+            /* وەڵامی ڕاست */
+            .answer.correct {
+                background: #17452b;
+                border: 2px solid #36a35c;
+                color: #b9f3ca;
+                font-weight: bold;
+            }
+
+            /* وەڵامی هەڵە */
+            .answer.wrong {
+                background: #4a1d1d;
+                border: 2px solid #d94343;
+                color: #ffc0c0;
+                font-weight: bold;
+            }
+
+        /* دوگمەی دواتر */
+        .next-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+            transition: 0.2s;
+        }
+
+            .next-btn:hover:not(:disabled) {
+                background: linear-gradient(135deg, #ffe99a, #d4af37);
+            }
+
+            .next-btn:disabled {
+                background: #555;
+                color: #aaa;
+                cursor: not-allowed;
+                box-shadow: none;
+            }
+
+        /* ئەنجام */
+        .result {
+            display: none;
+            text-align: center;
+        }
+
+        .result-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .result h2 {
+            color: var(--light-gold);
+            margin-bottom: 15px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--gold);
+            margin: 15px 0;
+        }
+
+        .result-info {
+            line-height: 2;
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--white);
+        }
+
+            .result-info strong {
+                color: var(--light-gold);
+            }
+
+        .restart-btn,
+        .home-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f2d675, #c49a24);
+            color: #111;
+        }
+
+            .restart-btn:hover {
+                background: #ffe99a;
+            }
+
+        .home-btn {
+            background: #292929;
+            color: var(--light-gold);
+            border: 1px solid var(--gold);
+        }
+
+            .home-btn:hover {
+                background: #3a301b;
+            }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .topbar {
+                padding: 14px;
+            }
+
+            .title {
+                font-size: 17px;
+            }
+
+            .timer {
+                font-size: 18px;
+                min-width: 52px;
+            }
+
+            .quiz-card {
+                padding: 13px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .question-image {
+                height: 230px;
+            }
+
+            .answer {
+                font-size: 17px;
+                padding: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div id="quizArea">
+            <div class="topbar">
+                <div class="title">📚 بەشەک ژ پرسیاران</div>
+                <div id="timer" class="timer">60</div>
+            </div>
+
+            <div id="progress" class="progress"></div>
+
+            <div class="quiz-card">
+                <div id="question" class="question"></div>
+
+                <div id="questionImageContainer"
+                     class="question-image-container"
+                     style="display:none">
+                    <img id="questionImage"
+                         class="question-image"
+                         src=""
+                         alt="وێنەیا پرسیارێ">
+                </div>
+
+                <div id="answers" class="answers"></div>
+
+                <button id="nextBtn" class="next-btn" disabled>
+                    پرسیارا پشتی ←
+                </button>
+            </div>
+        </div>
+
+        <div id="resultArea" class="quiz-card result">
+            <img src="Logo.png" class="result-logo" alt="Logo">
+
+            <h2>🎉 تاقیکرنەوە تەمام بوو</h2>
+
+            <div class="score" id="finalScore">0 / 0</div>
+
+            <div class="result-info" id="resultInfo"></div>
+
+            <button class="restart-btn" onclick="restartQuiz()">
+                🔄 دووبارە دەست پێ بکە
+            </button>
+
+            <button class="home-btn" onclick="goHome()">
+                🏠 زڤڕین بۆ دەسپێکێ
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+
+            /* پرسیارێن میکانیکێ */
+
+            { Question: "وێنەیا کام ژ ڤان تایان د بارەکێ ئاساییدا یە؟", Image: "119.jpg", AnswerA: "تایەیا ژمارە 1.", AnswerB: "تایەیا ژمارە 2.", AnswerC: "تایەیا ژمارە 3.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "120.jpg", AnswerA: "گلوپا تەمی یا پێشەوە (پرۆجکتەر).", AnswerB: "گلوپا تەمی یا پشتی.", AnswerC: "لایتا فول ـ بلند (عالی) Full Light.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "121.jpg", AnswerA: "بلندبوونا پلەیا گەرمییا بزوێنەرێ (حەماوە).", AnswerB: "پشتێریا سەلامەتی ببەستە.", AnswerC: "کێشە د ڕۆنا بزوێنەرێ دا هەیە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "122.jpg", AnswerA: "کێشە د سیستەمێ ABS دا هەیە.", AnswerB: "کێمبوونا بانسێن ئیستۆپکرنێ.", AnswerC: "ئیستۆپکەرا پارککرنێ (برێک) کارا یە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "123.jpg", AnswerA: "لایتا ئۆتۆمبێلێ کار ناکەت.", AnswerB: "دەرگە نەهاتە گرتن.", AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "124.jpg", AnswerA: "کێشە د سیستەمێ ئێرباگێ دا هەیە یان کار ناکەت.", AnswerB: "کێشە د سوکانێ دا هەیە.", AnswerC: "پشتێریا سەلامەتی ببەستە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "126.jpg", AnswerA: "سیستەمێ دژە خلیسکێ.", AnswerB: "فلتەرا هەوایێ.", AnswerC: "لێخۆڕینا ژینگەپارێز.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "128.jpg", AnswerA: "لایتا نزم (ناصی).", AnswerB: "گلوپا تەمی یا پشتی.", AnswerC: "لایتا فول ـ بلند (عالی) Full Light.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "129.jpg", AnswerA: "لایتا سەکن.", AnswerB: "گلوپا تەمی یا پشتی.", AnswerC: "لایتا فول ـ بلند (عالی) Full Light.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "130.jpg", AnswerA: "لایتا سەکن.", AnswerB: "گلوپا تەمی یا پشتی.", AnswerC: "لایتا فول ـ بلند (عالی) Full Light.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "131.jpg", AnswerA: "گلوپا تەمی یا پێشەوە (پرۆجکتەر).", AnswerB: "گلوپا تەمی یا پشتی.", AnswerC: "لایتا فول ـ بلند (عالی) Full Light.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "132.jpg", AnswerA: "کێشە د سیستەمێ ABS دا هەیە.", AnswerB: "ئیستۆپکەرا پارککرنێ (برێک) کارا یە.", AnswerC: "کێمبوونا بانسێن ئیستۆپکرنێ.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "133.jpg", AnswerA: "فشارا هەوایێ یا تایێ کێمە.", AnswerB: "کێشە د گێڕێ دا هەیە (ئۆتۆمبێلا گێڕ ئۆتۆماتیک).", AnswerC: "کێشە د سیستەمێ ABS دا هەیە.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "134.jpg", AnswerA: "کێشە د گلوپێن دەرڤەیی دا هەیە.", AnswerB: "کێشە د سیستەمێ ئێرباگێ دا هەیە یان کار ناکەت.", AnswerC: "ئیستۆپکەرا پارککرنێ (برێک) کارا یە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "135.jpg", AnswerA: "فلتەرا هەوایێ پیسە.", AnswerB: "کێمبوونا ئاڤا پاککرنا جامێ.", AnswerC: "بلندبوونا پلەیا گەرمییا بزوێنەرێ.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "136.jpg", AnswerA: "سووتەمەنی کێمە.", AnswerB: "ئاڤا ڕادیاتەرێ کێم بوویە.", AnswerC: "کێشە د ڕۆنا بزوێنەرێ دا هەیە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "137.jpg", AnswerA: "کێشە د داینامۆیێ دا هەیە.", AnswerB: "کێشە د گێڕێ دا هەیە.", AnswerC: "کێشە د بزوێنەرێ یان سیستەمێ سووتەمەنیێ دا هەیە.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "138.jpg", AnswerA: "کێشە د سیستەمێ دژە خلیسکێ دا هەیە.", AnswerB: "فشارا هەوایێ یا تایێ کێمە.", AnswerC: "کێشە د گلوپێن دەرڤەیی دا هەیە.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "139.jpg", AnswerA: "کێمبوونا بانسێن ئیستۆپکرنێ.", AnswerB: "بلندبوونا پلەیا گەرمییا بزوێنەرێ.", AnswerC: "کێمبوونا ئاڤا پاککرنا جامێ.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "140.jpg", AnswerA: "کێشە د سیستەمێ ئێرباگێ دا هەیە یان کار ناکەت.", AnswerB: "کێشە د سوکانێ دا هەیە.", AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "141.jpg", AnswerA: "پشتێریا سەلامەتی ببەستە.", AnswerB: "کێشە د سیستەمێ ئێرباگێ دا هەیە یان کار ناکەت.", AnswerC: "پشتێریا سەلامەتی کار ناکەت.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "142.jpg", AnswerA: "کێشە د سوکانێ دا هەیە.", AnswerB: "فشارا هەوایێ یا تایێ کێمە.", AnswerC: "ئیستۆپکەرا پارککرنێ (برێک) کارا یە.", Correct: "C" },
+
+            { Question: "ئەڤ هێمایە د داشبۆردێ دا چ واتەیە؟", Image: "143.jpg", AnswerA: "ئاڤا ڕادیاتەرێ کێم بوویە.", AnswerB: "کێشە د ڕۆنا بزوێنەرێ دا هەیە.", AnswerC: "کێشە د پاتریێ یان بارکرنا وێ دا هەیە.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە چ واتەیە؟", Image: "127.jpg", AnswerA: "هێزا بزوێنەریا ئۆتۆمبێلێ یە.", AnswerB: "نیشانا مۆدێلا ئۆتۆمبێلێ یە.", AnswerC: "نیشانا پشکنینا سالانە یا توندوتۆلیا ئۆتۆمبێلێ یە.", Correct: "C" },
+
+            /* پرسیارێن پێشڕەوی و یاسایێن هاتووچۆیێ */
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "دەستێ پۆلیسێ هاتووچۆیێ تەنێ ل سەر ترافیک لایتێ پێشینەیێ هەیە.", AnswerB: "دەستێ پۆلیسێ هاتووچۆیێ تەنێ ل سەر تابلۆیان پێشینەیێ هەیە.", AnswerC: "دەستێ پۆلیسێ هاتووچۆیێ ل سەر هەمی هێمایان پێشینەیێ هەیە.", Correct: "C" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "ترافیک لایت ل سەر دەستێ پۆلیسێ پێشینەیێ هەیە.", AnswerB: "ترافیک لایت ل سەر هێڵ و تابلۆیان پێشینەیێ هەیە.", AnswerC: "هێڵ و تابلۆ ل سەر ترافیک لایتێ پێشینەیێ هەیە.", Correct: "B" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "سوارڕۆیا راوەستایی ل سەر سوارڕۆیا ب جووڵە پێشڕەوییا هەیە.", AnswerB: "سوارڕۆیا ب جووڵە ل سەر سوارڕۆیا راوەستایی پێشڕەوییا هەیە.", AnswerC: "چ سوارڕۆیەک ل سەر یێ دی پێشڕەوییا نینە.", Correct: "B" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "پێشڕەوی بۆ سوارڕۆیێن سەرەکییە ل سەر سوارڕۆیێن لاوەکییە.", AnswerB: "پێشڕەوی بۆ سوارڕۆیێن لاوەکییە ل سەر سوارڕۆیێن سەرەکییە.", AnswerC: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن ب خێرایی دڕۆن.", Correct: "A" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن دڤێن پێچ بدەن.", AnswerB: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن ڕاستەوخۆ دڕۆن.", AnswerC: "چ پێشڕەوی بۆ وان نینە.", Correct: "B" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "پێشڕەوی بۆ ئەو سوارڕۆیێ یە یێ د هەورازێ دا سەر دکەڤیت، نەک ئەوێ یێ ژ هەورازێ دێتە خوارێ.", AnswerB: "پێشڕەوی بۆ هەر دوویانە ئەگەر د نشێوێ دا بن.", AnswerC: "پێشڕەوی بۆ ئەو سوارڕۆیێ یە یێ ژ هەورازێ دێتە خوارێ، نەک ئەوێ یێ سەر دکەڤیت.", Correct: "A" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "هەردەم پێشڕەوی بۆ ئۆتۆمبێلێن فریاکەفتنێ یە ل سەر سوارڕۆیێن دی.", AnswerB: "پێشڕەوی بۆ ئۆتۆمبێلێن تایبەتە ل سەر ئۆتۆمبێلێن فریاکەفتنێ.", AnswerC: "پێشڕەوی بۆ ئۆتۆمبێلێن فریاکەفتنێ یە ل سەر سوارڕۆیێن دی، تەنێ د دەمێ ئەرک و فەرمانێ دا.", Correct: "C" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "پێشڕەوی بۆ سوارڕۆیێن ناڤ فلکەیێ یە ل سەر ئەو سوارڕۆیانە یێن دێنە ناڤ فلکەیێ.", AnswerB: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن دێنە ناڤ فلکەیێ، ل سەر ئەو سوارڕۆیانە یێن د ناڤ فلکەیێ دان.", AnswerC: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن ب خێرایی دڕۆن.", Correct: "A" },
+
+            { Question: "د پێشڕەویا هاتووچۆیێ دا؟", AnswerA: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن دڤێن بچنە ژڤانە، ل بەرامبەر ئەو سوارڕۆیانە یێن دچنە دەرڤە.", AnswerB: "پێشڕەوی بۆ ئەو سوارڕۆیانە یە یێن دچنە دەرڤە، ل بەرامبەر ئەو سوارڕۆیانە یێن دڤێن بچنە ژڤانە.", AnswerC: "چ پێشڕەوی بۆ وان نینە.", Correct: "A" },
+
+            { Question: "هەر کەسەک هێرشێ بکەتە سەر پۆلیسێ هاتووچۆیێ، دێ هێتە سزا دان:", AnswerA: "بەندکرنا 3 سالان.", AnswerB: "تەنێ سزا دارایی دێ هێتە دان.", AnswerC: "ب هەلوەشاندنا مۆڵەتێ.", Correct: "A" },
+
+            { Question: "هەر کەسەک شۆفێریێ بکەت و مۆڵەتێ وی هاتیبیتە ڕاکێشان، دێ هێتە سزا دان ب:", AnswerA: "بەندکرن و سزا دارایی.", AnswerB: "سزا دارایی.", AnswerC: "بەندکرن.", Correct: "B" },
+
+            { Question: "هەر کەسەک شۆفێریێ بکەت و مۆڵەتێ وی هاتیبیتە هەلوەشاندن، دێ هێتە سزا دان ب:", AnswerA: "بەندکرن و سزا دارایی.", AnswerB: "بەندکرن.", AnswerC: "سزا دارایی.", Correct: "C" },
+
+            { Question: "ئایا ڕێپێدان هەیە سەرنشین بەشەک ژ لەشێ خۆ ژ ئۆتۆمبێلێ دەرئێخیت؟", Image: "p76.jpg", AnswerA: "بەلێ، تەنێ د دەمێ بۆنە و ئاهەنگان دا.", AnswerB: "نەخێر، چ وەخت ڕێپێدان نینە.", AnswerC: "بەلێ، ب مەرجێ شۆفێر ڕێپێدانێ بدەت.", Correct: "B" },
+
+            { Question: "ڕێکا دەرەکی چییە؟", Image: "p77.jpg", AnswerA: "د ناڤبەرا گەڕەکێن ناڤ باژێڕی دا یە.", AnswerB: "شەقامێن سەرەکی یێن ناڤ باژێڕی یە.", AnswerC: "ئەو ڕێکایە یێن باژێڕان ب ئێکڤە گرێ ددەن.", Correct: "C" },
+
+            { Question: "ئەگەر کەسەک ب سەرخۆشی شۆفێریێ بکەت، دێ هێتە سزا دان:", Image: "p78.jpg", AnswerA: "تەنێ ب بەندکرنێ.", AnswerB: "تەنێ ب سزا دارایی.", AnswerC: "بەندکرن یان سزا دارایی و ڕاکێشانا مۆڵەتێ.", Correct: "C" },
+
+            { Question: "یاسایێن هاتووچۆیێ بۆ کێنە؟", Image: "p79.jpg", AnswerA: "بۆ شۆفێر.", AnswerB: "بۆ شۆفێر و سەرنشینان.", AnswerC: "بۆ شۆفێر و سەرنشین و پیادەیان.", Correct: "C" },
+
+            { Question: "هەر کەسەک ئۆتۆمبێلێ خۆ بدەتە دەستێ کەسەکێ بێ مۆڵەتێ شۆفێریێ:", Image: "p80.jpg", AnswerA: "هەمان سزا یا شۆفێرێ بێ مۆڵەت هەیە.", AnswerB: "ناهێتە سزا دان.", AnswerC: "بەندکرن.", Correct: "A" },
+
+            { Question: "کەنگی پێدڤییە شۆفێرێ تەکسیێ هاوکارییا سەرنشین بکەت؟", Image: "p81.jpg", AnswerA: "د دەمێ سەرکەفتنێ دا.", AnswerB: "د دەمێ سەرکەفتن و دابەزینێ دا.", AnswerC: "ئەگەر سەرنشین سالخۆرە بیت، یان نەخۆش بیت، یان خاوەن پێداویستیێن تایبەت بیت.", Correct: "C" },
+
+            { Question: "هەر کەسەک ب کەمتەرخەمی شۆفێریێ بکەت و ببیتە ئەگەرێ پەککەفتنا کەسەکێ؟", Image: "p82.jpg", AnswerA: "تەنێ ب بەندکرنێ دێ هێتە سزا دان.", AnswerB: "تەنێ ب سزا دارایی دێ هێتە سزا دان.", AnswerC: "بەندکرن و سزا دارایی دێ هێتە دان.", Correct: "C" },
+
+            { Question: "هەر کەسەک سووکایەتیێ بکەتە پۆلیسێ هاتووچۆیێ، دێ هێتە سزا دان:", Image: "p83.jpg", AnswerA: "ب هەلوەشاندنا مۆڵەتێ.", AnswerB: "ب سزا دارایی.", AnswerC: "ب بەندکرن.", Correct: "C" },
+
+            { Question: "ژمارا تەلەفۆنا بەرگرییا شارستانی (کوژاندنا ئاگر) چەندە؟", Image: "p84.jpg", AnswerA: "440", AnswerB: "122", AnswerC: "115", Correct: "C" },
+
+            { Question: "د کەش و هەوایێ ئاساییدا، پێدڤییە دووریا سەلامەتیێ چەند بیت؟", Image: "p85.jpg", AnswerA: "چوار 4 چرکە.", AnswerB: "سێ 3 چرکە.", AnswerC: "دوو 2 چرکە.", Correct: "C" },
+
+            { Question: "ئەڤ یەکبڕە چەوا یە؟", Image: "p86.jpg", AnswerA: "کۆنترۆل کرییە.", AnswerB: "کۆنترۆل نەکرییە.", AnswerC: "پێشڕەوی بۆ دەستێ ڕاستە.", Correct: "A" },
+
+            { Question: "ئەڤ یەکبڕە چەوا یە؟", Image: "p87.jpg", AnswerA: "کۆنترۆل کرییە.", AnswerB: "کۆنترۆل نەکرییە.", AnswerC: "پێشڕەوی بۆ دەستێ ڕاستە.", Correct: "A" },
+
+            { Question: "هێلا ئاگەهدارکرنێ ژ مەترسیێ بۆ چییە؟", Image: "p88.jpg", AnswerA: "بۆ بەردەوامبوون ب هەمان خێرایی.", AnswerB: "بۆ ئاگەهداربوون و کێمکرنا خێراییێ.", AnswerC: "تەنێ بۆ جوانیێ یە.", Correct: "B" },
+
+            { Question: "ئەڤ کەرەستەیە بۆچی دهێتە بکارئینان؟", Image: "p89.jpg", AnswerA: "بۆ پارککرنا خاوەنێ پێداویستیێن تایبەت.", AnswerB: "بۆ دیاریکرنا دەمێ پارککرنێ.", AnswerC: "بۆ دیاریکرنا خێراییێ.", Correct: "B" },
+
+            { Question: "هەر کەسەک ب کەمتەرخەمی شۆفێریێ بکەت و ببیتە ئەگەرێ مرنا کەسەکێ؟", Image: "p90.jpg", AnswerA: "بەندکرن و سزا دارایی دێ هێتە دان.", AnswerB: "تەنێ ب بەندکرنێ دێ هێتە سزا دان.", AnswerC: "تەنێ سزا دارایی.", Correct: "A" },
+
+            { Question: "ڕێکا ناڤخۆیی چییە؟", Image: "p91.jpg", AnswerA: "ژ ڕێکا پاسکیل سواران پێک دهێت.", AnswerB: "ژ ڕێکا سەرەکی و لاوەکی پێک دهێت.", AnswerC: "ژ ڕێکا پیادەیان و پاسکیل سواران پێک دهێت.", Correct: "B" },
+
+            { Question: "ئەگەر کەسەک زیاتر ژ دوو جار ب سەرخۆشی شۆفێریێ بکەت، دێ هێتە سزا دان:", Image: "p92.jpg", AnswerA: "بەندکرن و سزا دارایی و ڕاکێشانا مۆڵەتێ.", AnswerB: "سزا دارایی.", AnswerC: "بەندکرن.", Correct: "A" },
+
+            { Question: "ئایا مۆڵەتێ شۆفێریێ پووچەل دبیت؟", Image: "p93.jpg", AnswerA: "بەلێ، ئەگەر شۆفێر ئێک ژ مەرجێن وەرگرتنا مۆڵەتێ ژ دەست دابیت.", AnswerB: "نەخێر، چ وەخت پووچەل نابیت.", AnswerC: "بەلێ، تەنێ د دەمێ مرنا خاوەنێ مۆڵەتێ شۆفێریێ دا.", Correct: "A" },
+
+            { Question: "ژمارا تەلەفۆنا پۆلیسێ فریاکەفتنێ چەندە؟", Image: "p94.jpg", AnswerA: "115", AnswerB: "104", AnswerC: "122", Correct: "B" },
+
+            { Question: "ژمارا تەلەفۆنا پۆلیسێ هاتووچۆیێ چەندە؟", Image: "p94.jpg", AnswerA: "440", AnswerB: "122", AnswerC: "115", Correct: "A" },
+
+            { Question: "پێدڤییە کوشینا زارۆکێ شیرخۆر ل کوێیا ئۆتۆمبێلێ دابنرێت؟", Image: "p95.jpg", AnswerA: "تەنێ ل سەر کوشینا پشتی.", AnswerB: "تەنێ ل سەر کوشینا پێشەوە.", AnswerC: "ل سەر هەر کوشینەکێ ئاساییە.", Correct: "A" },
+
+            { Question: "هەر کەسەک هێرشێ بکەتە سەر ئەفسەرێ هاتووچۆیێ، دێ هێتە سزا دان:", Image: "p96.jpg", AnswerA: "ب هەلوەشاندنا مۆڵەتێ.", AnswerB: "تەنێ سزا دارایی دێ هێتە دان.", AnswerC: "ب بەندکرن.", Correct: "C" },
+
+            { Question: "ئەگەر کەسەک ل ژێر کاریگەرییا ماددەیێن هۆشبەر ئۆتۆمبێل شۆفێری بکەت، دێ هێتە سزا دان:", Image: "p97.jpg", AnswerA: "ب بەندکرن یان سزا دارایی و ڕاکێشانا مۆڵەتێ.", AnswerB: "تەنێ سزا دارایی.", AnswerC: "تەنێ بەندکرن.", Correct: "A" },
+
+            { Question: "هەتا چ تەمەنێ پێدڤییە زارۆک ل سەر کوشینا تایبەت بۆ زارۆکان دابنرێت؟", Image: "p98.jpg", AnswerA: "هەتا تەمەنێ 10 سالی.", AnswerB: "هەتا تەمەنێ 8 سالی.", AnswerC: "هەتا تەمەنێ 13 سالی.", Correct: "C" },
+
+            { Question: "زارۆک هەتا چ کێشی ل سەر کوشینا تایبەت بۆ زارۆکان دابنرێت؟", Image: "p99.jpg", AnswerA: "20kg.", AnswerB: "10kg.", AnswerC: "36kg.", Correct: "C" },
+
+            { Question: "هەر کەسەک مۆڵەتێ شۆفێریێ بۆ جۆرێ سوارڕۆیا خۆ نەبیت:", Image: "p100.jpg", AnswerA: "ب بەندکرنێ دێ هێتە سزا دان.", AnswerB: "ب سزا دارایی دێ هێتە سزا دان.", AnswerC: "بەندکرن و سزا دارایی.", Correct: "B" },
+
+            { Question: "هەر شۆفێرەک ل سەر هێلا پەڕینێ یا پیادەیان پیادەیەکێ لێ بدەت، چەوا دێ هێتە سزا دان؟", Image: "p101.jpg", AnswerA: "ب توندترین سزا.", AnswerB: "ب هەلوەشاندنا مۆڵەتێ.", AnswerC: "تەنێ سزا دارایی دێ هێتە دان.", Correct: "A" },
+
+            { Question: "کەسەک ل ژێر کاریگەرییا ماددەیێن هۆشبەر شۆفێریێ بکەت و ببیتە ئەگەرێ پەککەفتنا کەسەکێ، دێ هێتە سزا دان:", Image: "p102.jpg", AnswerA: "ب بەندکرن یان سزا دارایی و ڕاکێشانا مۆڵەتێ.", AnswerB: "بەندکرن و سزا دارایی.", AnswerC: "بەندکرن.", Correct: "A" },
+
+            { Question: "کەسەک ب سەرخۆشی شۆفێریێ بکەت و ببیتە ئەگەرێ پەککەفتنا کەسەکێ، دێ هێتە سزا دان:", Image: "p103.jpg", AnswerA: "ب بەندکرن یان سزا دارایی و ڕاکێشانا مۆڵەتێ.", AnswerB: "بەندکرن و سزا دارایی.", AnswerC: "بەندکرن.", Correct: "A" },
+
+            { Question: "ژمارا تەلەفۆنا فریاگوزاریا ئەمبولانس (ئسعاف) چەندە؟", Image: "p104.jpg", AnswerA: "122", AnswerB: "115", AnswerC: "440", Correct: "A" },
+
+            { Question: "هەر کەسەک ب کەمتەرخەمی شۆفێریێ بکەت و ببیتە ئەگەرێ مرنا کەسەکێ؟", Image: "p105.jpg", AnswerA: "بەندکرن و سزا دارایی دێ هێتە دان.", AnswerB: "تەنێ ب بەندکرنێ دێ هێتە سزا دان.", AnswerC: "تەنێ سزا دارایی دێ هێتە دان.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە ل پشتی بارەهەڵگرێ چ واتەیە؟", Image: "p106.jpg", AnswerA: "سوارڕۆیەکا ئێک پارچەیە و کێشا وێ ژ 3500kg قورس ترە.", AnswerB: "سوارڕۆیەکا دوو پارچەیە و کێشا وێ ژ 3500kg قورس ترە.", AnswerC: "سوارڕۆیەکا ئێک پارچەیە و کێشا وێ ژ 3500kg سووک ترە.", Correct: "B" },
+
+            { Question: "ئەگەر کەسەک ب ئەگەرێ کەمتەرخەمی ڕووداوەکێ هاتووچۆیێ دروست بکەت و هاوکارییا بریندار نەکەت، دێ هێتە سزا دان:", Image: "p107.jpg", AnswerA: "تەنێ ب بەندکرنێ دێ هێتە سزا دان.", AnswerB: "تەنێ سزا دارایی.", AnswerC: "بەندکرن و سزا دارایی و ڕاکێشانا مۆڵەتێ.", Correct: "C" },
+
+            { Question: "د دەمێ بەستنێ عەرەبانەیێ دا پێدڤییە دووریا سەلامەتیێ چەند بیت؟", Image: "p108.jpg", AnswerA: "چوار 4 چرکە.", AnswerB: "سێ 3 چرکە.", AnswerC: "دوو 2 چرکە.", Correct: "B" },
+
+            { Question: "ئەگەر شۆفێر ب کەمتەرخەمی شۆفێریێ بکەت و ببیتە ئەگەرێ پەککەفتنا ژ پتر ژ کەسەکێ؟", Image: "p109.jpg", AnswerA: "تەنێ ب بەندکرنێ دێ هێتە سزا دان.", AnswerB: "تەنێ سزا دارایی دێ هێتە دان.", AnswerC: "بەندکرن و سزا دارایی دێ هێتە دان.", Correct: "C" },
+
+            { Question: "د دەمێ لێخۆڕینا ل پشتی بارەهەڵگرێ دا پێدڤییە دووریا سەلامەتیێ چەند بیت؟", Image: "p110.jpg", AnswerA: "چوار 4 چرکە.", AnswerB: "سێ 3 چرکە.", AnswerC: "دوو 2 چرکە.", Correct: "B" },
+
+            { Question: "بۆچی سەرخۆشیا پیادەیەکێ مەترسیدارە؟", Image: "p111.jpg", AnswerA: "ب ئەگەرێ کورتییا باڵایێ وان.", AnswerB: "چونکی ناتوانن کۆنترۆلا خۆ بکەن.", AnswerC: "ب ئەگەرێ جووڵەیا خێرا یا وان.", Correct: "B" },
+
+            { Question: "ئەڤ هێمایە ل پشتی بارەهەڵگرێ چ واتەیە؟", Image: "p112.jpg", AnswerA: "سوارڕۆیەکا ئێک پارچەیە و کێشا وێ ژ 3500kg قورس ترە.", AnswerB: "سوارڕۆیەکا دوو پارچەیە و کێشا وێ ژ 3500kg قورس ترە.", AnswerC: "سوارڕۆیەکا ئێک پارچەیە و کێشا وێ ژ 3500kg سووک ترە.", Correct: "A" },
+
+            { Question: "ئەڤ هێمایە ل دەرگەهێ ئۆتۆمبێلێ چ واتەیە؟", Image: "p113.jpg", AnswerA: "دەرگە تەنێ ژ دەرڤە دهێتە ڤەکرن.", AnswerB: "دەرگە تەنێ ژ ناڤ دهێتە ڤەکرن.", AnswerC: "دەرگە تەنێ ب سوویچێ دهێتە ڤەکرن.", Correct: "A" },
+
+            { Question: "هەر کەسەک مۆڵەتێ شۆفێریێ بۆ جۆرێ سوارڕۆیا خۆ نەبیت:", Image: "p115.jpg", AnswerA: "ب بەندکرنێ دێ هێتە سزا دان.", AnswerB: "ب سزا دارایی دێ هێتە سزا دان.", AnswerC: "بەندکرن و سزا دارایی.", Correct: "B" },
+
+            { Question: "د کەش و هەوایێ نائاساییدا پێدڤییە دووریا سەلامەتیێ چەند بیت؟", Image: "p116.jpg", AnswerA: "چوار 4 چرکە.", AnswerB: "سێ 3 چرکە.", AnswerC: "دوو 2 چرکە.", Correct: "A" },
+
+            { Question: "ئەڤ یەکبڕە چەوا یە؟", Image: "p117.jpg", AnswerA: "کۆنترۆل کرییە.", AnswerB: "کۆنترۆل نەکرییە.", AnswerC: "پێشڕەوی بۆ دەستێ ڕاستە.", Correct: "B" },
+
+            { Question: "ئەڤ یەکبڕە چەوا یە؟", Image: "p118.jpg", AnswerA: "کۆنترۆل کرییە، ڕێ بدە.", AnswerB: "کۆنترۆل نەکرییە.", AnswerC: "پێشڕەوی بۆ دەستێ ڕاستە.", Correct: "A" },
+
+            /* پرسیارێن ئیسعاف و یارمەتییا سەرەتایی */
+
+            { Question: "ئەگەر قوربانییەکێ ڕووداوێ هاتووچۆیێ ل هۆشێ خۆ دا بیت، لێ باسێ ئازارا سنگێ و سەختییا هەناسەدانێ بکەت، ئەڤە دکاریت ئاماژە ب چی بکەت؟", AnswerA: "شکانا پەراسوویێ.", AnswerB: "جەڵتەیا دل.", AnswerC: "گیرانا بۆرییا هەناسەدانێ.", Correct: "B" },
+
+            { Question: "چەوا نێزیکی ماتۆڕسوارەکێ دبینین یێ ب ئەگەرێ ڕووداوەکێ کەفتییە خوارێ و ل سەر ڕێکێ کەتییە؟", AnswerA: "جهێ وی دێهێلم.", AnswerB: "دئێخمە سەر سنگێ.", AnswerC: "هەوڵ ددەم جەستەیا وی ب جێگیر بمینیت و پەیوەندیێ ب تیمێ فریاکەفتنێ ڤە دکەم.", Correct: "C" },
+
+            { Question: "د ڕووداوێ ماتۆڕسکیلێ دا، ماتۆڕسوار بێهۆشە و هەناسە ددەت، گرنگترین کار چییە دەمێ ئێکێ ئەنجام بدەین؟", AnswerA: "جهێ وی دێهێلم.", AnswerB: "سەرنجێ ددەم نیشانێن خوینبەربوونێ.", AnswerC: "CPR بۆ دکەم.", Correct: "B" },
+
+            { Question: "کارێ ئێکێ چییە یێ پێدڤییە ل جهێ ڕووداوێ هاتووچۆیێ ئەنجام بدەی؟", AnswerA: "سەرنجێ ددەم مەترسییان و هەلسەنگاندنا جهێ ڕووداوێ بۆ سەلامەتیێ.", AnswerB: "پەیوەندی ب من ڤە نینە.", AnswerC: "ڤیدیۆیێ دکەم.", Correct: "A" },
+
+            { Question: "ئەگەر گومان بکەی کەسەک دوای ڕووداوێ هاتووچۆیێ زیان ب بڕبڕا پشتی کەفتی بیت، پێدڤییە چی بکەی؟", AnswerA: "ب زووتری ڕایدکێشم.", AnswerB: "هەوڵ ددەم کەسەک نەجووڵیت، ب تایبەتی سەر و ملێ وی.", AnswerC: "جهێ وی دێهێلم و دچم.", Correct: "B" },
+
+            { Question: "ئەگەر شاهێدێ لێدانا پیادەیەکێ بووی لەلایێ ئۆتۆمبێلەکێ ڤە، پێدڤییە چی بکەی؟", AnswerA: "پەیوەندیێ ب خزمەتگوزاریێن فریاکەفتنێ ڤە دکەم.", AnswerB: "ب دویڤ تاوانبار دکەڤم.", AnswerC: "چ پەیوەندی ب من ڤە نینە.", Correct: "A" },
+
+            { Question: "ئەگەر د دەمێ شۆفێریێ دا تووشی خوینبەربوونا لووتێ بووی، چی دکەی؟", AnswerA: "ب پەنجەیان کونێن لووتێ دگوشم و سەرێ خۆ بەرەڤ پێشڤە لار دکەم.", AnswerB: "ب کلێنێسێ پاک دکەمەوە.", AnswerC: "سەرێ خۆ بەرەڤ پشتی بلند دکەم.", Correct: "A" },
+
+            { Question: "ئەگەر گومان بکەی ئەو کەسە یێ شۆفێریێ دکەت تووشی جەڵتەیێ بوویە د دەمێ شۆفێریێ دا، چی دکەی؟", AnswerA: "ب خێراییەکا کێم بەردەوام دبم.", AnswerB: "هەوڵ ددەم ئۆتۆمبێلێ د جهەکێ سەلامەت دا بوەستینیت و پەیوەندیێ ب تیمێ فریاکەفتنێ ڤە دکەم.", AnswerC: "بزوێنەرێ دکوژینمەوە.", Correct: "B" },
+
+            { Question: "چەوا مامەڵەیێ دگەل قوربانییەکێ دکەی یێ تووشی شۆکێ بوویە؟", AnswerA: "دئێخمە سەر سنگێ.", AnswerB: "سەرێ وی بەرەڤ پشتی ڤە لار دکەم.", AnswerC: "قاچێن وی بلند دکەم و دایدەنیشینم.", Correct: "C" },
+
+            { Question: "چی دکەی ئەگەر قوربانییەکێ برینداربوونا سەرێ وی هەبیت و بێهۆش بیت؟", AnswerA: "سەرێ وی دجووڵینم.", AnswerB: "جهێ وی دێهێلم.", AnswerC: "هەوڵ ددەم جەستەیا وی ب ڕێک بمینیت و چاڤدێرییا هەناسەدانا وی دکەم.", Correct: "C" },
+
+            { Question: "چەوا مامەڵەیێ دگەل قوربانییەکێ دکەی یێ نیشانێن شکانا هەستویێن ل سەر جەستەیا وی دیار بن؟", AnswerA: "ب زووتری ڕایدکێشم.", AnswerB: "هەوڵ ددەم کەسەک نەجووڵیت و پەیوەندیێ ب تیمێ فریاکەفتنێ ڤە دکەم.", AnswerC: "ئاڤ و خوارنێ ددەمە قوربانییێ.", Correct: "B" },
+
+            { Question: "چی دکەی ئەگەر قوربانییەک د ناڤ ئۆتۆمبێلێ خۆ دا گیر خواردبیت دوای ڕووداوێ؟", AnswerA: "هەوڵ ددەم ب ئارامی بمینیت و چاڤدێرییا وی دکەم هەتا تیمێ فریاکەفتنێ تێت.", AnswerB: "جهێ وی دێهێلم.", AnswerC: "ئاڤێ ددەمە قوربانییێ.", Correct: "A" },
+
+            { Question: "چەوا یارمەتییا قوربانییەکێ ددەی یێ نەشێت باش هەناسە بدەت دوای ڕووداوەکێ؟", AnswerA: "سەرێ قوربانییێ بەرەڤ سەر بلند دکەم.", AnswerB: "یارمەتییا وی ددەم ب شێوەیەکێ ڕێک دابنیشیت و سەرێ خۆ بەرەڤ خوارێ لار بکەت.", AnswerC: "جهێ وی دێهێلم، پەیوەندی ب من ڤە نینە.", Correct: "B" },
+
+            { Question: "چەوا یارمەتییا کەسەکێ دکەی یێ ب ئەگەرێ ڕووداوەکێ شتەکێ دەرەکی کەتیبیتە ناڤ چاڤێ وی؟", AnswerA: "ب وریاییێ ب ئاڤا پاک چاڤێ وی دشۆم.", AnswerB: "ب پارچەیەکا پاکی پاک دکەمەوە.", AnswerC: "ب پەنجەیا دەستێ خۆ ب خێرایی پاک دکەمەوە.", Correct: "A" },
+
+            { Question: "چی دکەی ئەگەر قوربانییەکێ دوای ڕووداوەکێ هەست ب ئازارەکا توند د ناڤ سکێ خۆ دا بکەت؟", AnswerA: "ئاڤ و خوارنێ پێددەم.", AnswerB: "جهێ وی دێهێلم.", AnswerC: "هەوڵ ددەم ب ئارامی بمینیت و داوای یارمەتییا پزیشکی دکەم.", Correct: "C" },
+
+            { Question: "چی دکەی ئەگەر قوربانییەک نەشێت قسە بکەت یان ب ئاسانی تێنەگihیت؟", AnswerA: "پەیوەندی ب من ڤە نینە.", AnswerB: "ب هێواشی و ڕوونی دگەل وی قسە دکەم و دڵنیاییێ پێددەم کو یارمەتی د ڕێکێدایە.", AnswerC: "دئێخمە سەر سنگێ.", Correct: "B" },
+
+            { Question: "ئەگەر کەسەک تووشی سووتانەکا زۆر ل جەستەیا خۆ بووبیت، چی دکەی؟", AnswerA: "جهێ سووتانێ ب ئاڤا پاک فێنک دکەمەوە.", AnswerB: "ب پارچەیەکا پاک پاک دکەمەوە.", AnswerC: "کەمەک ماستێ ل جهێ سووتانێ ددەم.", Correct: "A" },
+
+            { Question: "بۆ دڵنیابوون ژ لێدانا دلێ کەسەکێ بێهۆش، باشترین جه کامە؟", AnswerA: "جهێ وی دێهێلم.", AnswerB: "چاڤدێرییا هەناسەدانا وی دکەم.", AnswerC: "خوینبەرا کارۆتید ل ملێ.", Correct: "C" },
+
+            { Question: "د دەمێ نەبوونا هەناسەدان و لێدانا دلێ کەسەکێ بێهۆش دا، پێدڤییە سەرەتا چی بکەی؟", AnswerA: "باوەشێنێ دکەم.", AnswerB: "هەناسەدانا دەستکرد CPR ئەنجام ددەم.", AnswerC: "ب ڕێک دایدەنیشینم.", Correct: "B" },
+
+            { Question: "ئەگەر قوربانییەکێ خوینبەربوونەکا زۆر هەبیت، چی دکەی؟", AnswerA: "پەستانێ دئێخمە سەر جهێ برینێ ب باندێج یان پارچەیەکا قوماشێ.", AnswerB: "نایبەستم و جهێ وی دێهێلم.", AnswerC: "ب پارچەیەکێ پاک دکەمەوە.", Correct: "A" },
+
+            { Question: "دوای ڕووداوەکێ ئۆتۆمبێلێ، شۆفێر یارمەتیێ ڕەت دکەت و دپێشگرییا ل سەر ئەوێ دکەت کو باشە، ل گەل ئەوەی جهێ برینێ ل سەر وی دیارە، پێدڤییە چی بکەی؟", AnswerA: "چ کارێ من پێ نینە و یارمەتیێ نادەم.", AnswerB: "ڕێزێ ژ بڕیارا وی دگرم، لێ پێشنیارێ دکەم ب زووتری پزیشک ببینیت.", AnswerC: "بێ گوهدانا قسەیێن وی کارێن خۆ بۆ دکەم.", Correct: "B" },
+
+            { Question: "کام ژ ڤانان نیشانا بەرکەفتنا زەربەیێ ب مێشکێ نینە، دوای ڕووداوێ هاتووچۆیێ؟", AnswerA: "زێدەبوونا وزەیێ.", AnswerB: "هەناسەدانا خێرا.", AnswerC: "کێمبوونا وزەیێ.", Correct: "A" },
+
+            { Question: "کەنگی پێدڤییە کەسەکێ بریندار ژ جهێ ڕووداوێ بگوازیتەوە؟", AnswerA: "د هەر دەمەکێ دا.", AnswerB: "ئەگەر قوربانی داوای کرد.", AnswerC: "ئەگەر مەترسییەکا ڕاستەوخۆ هەبیت وەک ئاگر.", Correct: "C" },
+
+            /* پرسیارێن ئاگر و سەلامەتیێ */
+
+            { Question: "پۆلێنکرنا ماددەیێن جۆرێ A ئەڤان دگریتە خۆ:", AnswerA: "ماددەیێن زوو ئاگربگر.", AnswerB: "کاغەز و تەختە و قوماش.", AnswerC: "سووتەمەنی.", Correct: "B" },
+
+            { Question: "پۆلێنکرنا ماددەیێن جۆرێ B ئەڤان دگریتە خۆ:", AnswerA: "بەنزین و گازوایل و نەفت.", AnswerB: "کاغەز و تەختە و قوماش.", AnswerC: "چێشتخانە.", Correct: "A" },
+
+            { Question: "پۆلێنکرنا ماددەیێن جۆرێ C ئەڤان دگریتە خۆ:", AnswerA: "مەگنسیۆم.", AnswerB: "ئامێرێن ئەلیکترۆنی و کارەبایی.", AnswerC: "ماددەیێن سووتەمەنی.", Correct: "B" },
+
+            { Question: "پۆلێنکرنا ماددەیێن جۆرێ D ئەڤان دگریتە خۆ:", AnswerA: "ماددەیێن سووتەمەنی.", AnswerB: "ئامێرێن کارەبایی.", AnswerC: "ماددەیێن کانزایی، مەگنسیۆم، لیثیۆم، تیتانیۆم، کالیسیۆم.", Correct: "C" },
+
+            { Question: "ئامێرا دەستی یا کوژاندنا ئاگرێ جۆرێ CO2 گونجایە بۆ کوژاندنا ئاگرێ:", AnswerA: "ئامێرێن کارەبایی.", AnswerB: "نەفت و گازوایل و بەنزین.", AnswerC: "چ ژ وان نینە.", Correct: "B" },
+
+            { Question: "ئامێرا دەستی یا کوژاندنا ئاگرێ جۆرێ فۆم گونجایە بۆ کوژاندنا ئاگرێ:", AnswerA: "ماددەیێن سووتەمەنی.", AnswerB: "ئامێرێن ئەلیکترۆنی و کارەبایی.", AnswerC: "چ ژ وان نینە.", Correct: "B" },
+
+            { Question: "باشترین ڕێکا کوژاندنا ئاگرێ ڕۆن و مەنجەڵا چێشت لێنانێ ئەڤەیە:", AnswerA: "ب ئاڤێ دکوژینمەوە.", AnswerB: "ب تەنێیا کوژاندنا ئاگرێ.", AnswerC: "چ ژ وان نینە.", Correct: "B" },
+
+            { Question: "ئامێرا دەستی یا کوژاندنا ئاگرێ جۆرێ ئاڤێ ب ڕەنگێ ڤەدێ هێتە جوداکرن:", AnswerA: "سوور.", AnswerB: "شین.", AnswerC: "سەوز.", Correct: "A" },
+
+            { Question: "د دەمێ کوژاندنا ئاگرێ دا، پێدڤییە ئاڕاستەیا پڕژاندنا ئامێرا کوژاندنا ئاگرێ بەرەڤ کوێ بیت؟", AnswerA: "بەرەڤ سەرێ ئاگرێ.", AnswerB: "بەرەڤ بنگەهێ ئاگرێ.", AnswerC: "ب هەر شێوەیەکێ بکار دئینم.", Correct: "B" },
+
+            { Question: "د دەمێ لافاوێ دا، پێدڤییە ئۆتۆمبێل د ناڤچەیا ب ئاڤ نوقومبووی دا:", AnswerA: "ب هێواشی لێ دڕۆم.", AnswerB: "نابیت لێ بهێتە ڕۆیشتن.", AnswerC: "ب خێرایی لێ دڕۆم بۆ ڕزگاربوونێ.", Correct: "B" },
+
+            { Question: "د دەمێ لێچوونا سووتەمەنیێ یان تێکچوونا وایەرێن ئۆتۆمبێلێ دا، پێدڤییە چاککرن لەلایێ کێ بهێتە ئەنجامدان؟", AnswerA: "لەلایێ کەسێن شارەزا.", AnswerB: "دگەل دراوسێکێ خۆ.", AnswerC: "خۆم و هەڤالێ خۆ.", Correct: "A" },
+
+            { Question: "د وەرزێ گەرمێ دا، شۆفێرێ غازا شل پێدڤییە کارێ بارکرن و ڤالاکرنێ ل کێ بکەت؟", AnswerA: "بەیانیان.", AnswerB: "شەڤان.", AnswerC: "نیوەڕۆیان.", Correct: "B" },
+
+            { Question: "د دەمێ دروستبوونا ئاگرێ دا، پێدڤییە دەستبەجێ پەیوەندیێ ب ژمارا تەلەفۆنا بەرگرییا شارستانی ڤە بهێتە کرن، ژمارا وێ:", AnswerA: "104", AnswerB: "106", AnswerC: "115", Correct: "C" },
+
+            { Question: "یەکەم شت یێ پێدڤییە ئەگەر هەست ب ئاگرکەفتنێ د ئۆتۆمبێلێ خۆ دا بکەی د دەمێ شۆفێریێ دا، ئەوەیە:", AnswerA: "ل کەنارا ڕێکێ بوەستی و بزوێنەرێ بکوژینی.", AnswerB: "خێراییێ زێدە بکە.", AnswerC: "ب هێواشی بەردەوام ببە ل شۆفێریێ.", Correct: "A" },
+
+            { Question: "ئێک ژ نیشانێن ئاگەهدارکرنێ ژ ئەگەرێ ئاگرکەفتنا ئۆتۆمبێلێ ئەڤەیە:", AnswerA: "زێدەبوونا ڕۆنێ.", AnswerB: "گەرمبوونا تایان.", AnswerC: "بلندبوونا پلەیا گەرمییا بزوێنەرێ.", Correct: "C" },
+
+            { Question: "ئێک ژ ئەگەرێن ئاگرکەفتنا ئۆتۆمبێلێ ئەڤەیە:", AnswerA: "زێدەبوونا بەنزینێ د تانکێ ئۆتۆمبێلێ دا.", AnswerB: "کێمبوونا بەنزینێ د تانکێ ئۆتۆمبێلێ دا.", AnswerC: "لەکارکەفتنا کارەبایێ.", Correct: "C" },
+
+            { Question: "مەبەست ژ هەڵواسینا هێمایا (UN Number) ل سەر تانکەرا گواستنا سووتەمەنیێ چییە؟", AnswerA: "بۆ جوانکرنا ئۆتۆمبێلان.", AnswerB: "بۆ ناسینەوەیا ماددەیا ناڤ تانکەرێ و مەترسیێن وێ.", AnswerC: "چ ژ وان نینە.", Correct: "B" },
+
+            { Question: "تانکەرا گواستنا غازا شل پێدڤییە ل کوێ بهێتە پارککرن؟", AnswerA: "گەراجەکێ داخراو.", AnswerB: "گەراجەکێ ڤەکری یێ هەوا تێدا دگوهۆڕیت.", AnswerC: "گەراجەکێ بێ گوهۆڕینا هەوایێ.", Correct: "B" },
+
+            { Question: "د دەمێ ڤالاکرنا غازا شل دا، پێدڤییە دوور بیت ژ هەر سەرچاوەیەکا گەرمیێ ب کێمترین دوورییا:", AnswerA: "شەش مەتر.", AnswerB: "چوار مەتر.", AnswerC: "هەشت مەتر.", Correct: "C" },
+
+            { Question: "ئەگەر ژنەکا دووگیان تووشی ڕووداوەکێ ئۆتۆمبێلێ بووبیت، باشترین یارمەتی چییە؟", AnswerA: "دڵنیاییێ پێددەم کو ئارام بیت و پەیوەندیێ ب تیمێ فریاکەفتنێ ڤە دکەم.", AnswerB: "ڕایدکێشمە سەر زەوی.", AnswerC: "چ پەیوەندی ب من ڤە نینە.", Correct: "A" },
+
+            { Question: "ئەگەرێن سەرەکی یێن دروستبوونا ئاگرێ کێنە؟", AnswerA: "ئاڤ و هەوا و خۆل.", AnswerB: "گەرمی و ئۆکسجین و ماددە.", AnswerC: "ڕووناهی و کارەبا و ئۆکسجین.", Correct: "B" },
+
+            { Question: "د دەمێ کوژاندنا ئاگرێ دا، پێدڤییە ل بەر ئاڕاستەیا چی بوەستی؟", AnswerA: "ئاڕاستەیا بایێ.", AnswerB: "پێچەوانەیا ئاڕاستەیا بایێ.", AnswerC: "بەرەڤ ڕۆژێ.", Correct: "A" }
+
+        ];
+
+        let questions = [];
+
+        function prepareQuizQuestions() {
+            const shuffled = [...allQuestions];
+
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            questions = shuffled.slice(0, 50);
+        }
+
+        let currentQuestion = 0;
+        let score = 0;
+        let unanswered = 0;
+        let selectedAnswer = false;
+        let timeLeft = 60;
+        let timerInterval;
+
+        const questionElement = document.getElementById("question");
+        const answersElement = document.getElementById("answers");
+        const nextBtn = document.getElementById("nextBtn");
+        const timerElement = document.getElementById("timer");
+        const progressElement = document.getElementById("progress");
+        const questionImageContainer = document.getElementById("questionImageContainer");
+        const questionImage = document.getElementById("questionImage");
+        const quizArea = document.getElementById("quizArea");
+        const resultArea = document.getElementById("resultArea");
+        const finalScore = document.getElementById("finalScore");
+        const resultInfo = document.getElementById("resultInfo");
+
+        function showQuestion() {
+            clearInterval(timerInterval);
+
+            selectedAnswer = false;
+            nextBtn.disabled = true;
+            timeLeft = 60;
+            timerElement.textContent = timeLeft;
+            timerElement.classList.remove("warning");
+
+            const q = questions[currentQuestion];
+
+            progressElement.textContent =
+                `پرسیارا ${currentQuestion + 1} ژ ${questions.length}`;
+
+            questionElement.textContent = q.Question;
+
+            questionImage.onerror = function () {
+                questionImageContainer.style.display = "none";
+            };
+
+            if (q.Image) {
+                questionImageContainer.style.display = "block";
+                questionImage.src = q.Image;
+                questionImage.alt = q.Question;
+            } else {
+                questionImage.removeAttribute("src");
+                questionImageContainer.style.display = "none";
+            }
+
+            answersElement.innerHTML = "";
+
+            ["A", "B", "C"].forEach(key => {
+                const button = document.createElement("button");
+                button.className = "answer";
+                button.textContent = key + " ـ " + (q["Answer" + key] || "");
+                button.onclick = () => selectAnswer(key, button);
+                answersElement.appendChild(button);
+            });
+
+            nextBtn.textContent =
+                currentQuestion === questions.length - 1
+                    ? "ئەنجام"
+                    : "پرسیارا پشتی ←";
+
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerElement.classList.add("warning");
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+
+                    if (!selectedAnswer) {
+                        unanswered++;
+                        selectedAnswer = true;
+                        disableAnswers();
+                        setTimeout(nextQuestion, 400);
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(answer, button) {
+            if (selectedAnswer) return;
+
+            selectedAnswer = true;
+            clearInterval(timerInterval);
+
+            const correctAnswer = questions[currentQuestion].Correct;
+            const allAnswers = document.querySelectorAll(".answer");
+
+            if (answer === correctAnswer) {
+                score++;
+                button.classList.add("correct");
+            } else {
+                button.classList.add("wrong");
+
+                allAnswers.forEach(btn => {
+                    if (btn.textContent.substring(0, 1) === correctAnswer) {
+                        btn.classList.add("correct");
+                    }
+                });
+            }
+
+            disableAnswers();
+            nextBtn.disabled = false;
+        }
+
+        function disableAnswers() {
+            document.querySelectorAll(".answer").forEach(button => {
+                button.disabled = true;
+            });
+        }
+
+        nextBtn.addEventListener("click", () => {
+            if (selectedAnswer) {
+                nextQuestion();
+            }
+        });
+
+        function nextQuestion() {
+            clearInterval(timerInterval);
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+
+            quizArea.style.display = "none";
+            resultArea.style.display = "block";
+
+            finalScore.textContent = `${score} / ${questions.length}`;
+
+            const wrong = questions.length - score - unanswered;
+
+            resultInfo.innerHTML = `
+                <div>✅ وەلامێن ڕاست: <strong>${score}</strong></div>
+                <div>❌ وەلامێن خەلەت: <strong>${wrong}</strong></div>
+                <div>⏰ بێ وەلام: <strong>${unanswered}</strong></div>
+                <div>📊 کۆیا پرسیاران: <strong>${questions.length}</strong></div>
+            `;
+        }
+
+        function restartQuiz() {
+            clearInterval(timerInterval);
+
+            currentQuestion = 0;
+            score = 0;
+            unanswered = 0;
+            selectedAnswer = false;
+
+            prepareQuizQuestions();
+
+            resultArea.style.display = "none";
+            quizArea.style.display = "block";
+
+            showQuestion();
+        }
+
+        function goHome() {
+            window.location.href = "index.html";
+        }
+
+        prepareQuizQuestions();
+        showQuestion();
+    </script>
+
+</body>
+</html>
